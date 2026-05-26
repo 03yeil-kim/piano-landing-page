@@ -18,23 +18,29 @@
             align-items: center;
             min-height: 100vh;
             font-family: 'Arial', sans-serif;
+            overflow: hidden;
         }
 
         .container {
             text-align: center;
             padding: 40px;
+            width: 100%;
         }
 
         h1 {
             font-size: 48px;
             margin-bottom: 20px;
             color: #333;
+            position: relative;
+            z-index: 1;
         }
 
         p {
             font-size: 18px;
             color: #666;
             margin-bottom: 40px;
+            position: relative;
+            z-index: 1;
         }
 
         .piano-container {
@@ -48,6 +54,9 @@
             background-color: #f5f5f5;
             border-radius: 10px;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            min-height: 300px;
+            position: relative;
+            z-index: 5;
         }
 
         .piano-key {
@@ -93,6 +102,18 @@
             background-color: #333333;
         }
 
+        /* Animation for key falling */
+        @keyframes fall {
+            from {
+                opacity: 0;
+                transform: translateY(-500px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
         /* Animation for key press */
         @keyframes keyPress {
             0% {
@@ -106,63 +127,51 @@
             }
         }
 
-        .piano-key.active {
-            animation: keyPress 0.3s ease-out;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-        }
-
-        /* Animation for key appearance */
-        @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translateY(-20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
         .piano-key {
-            animation: slideIn 0.5s ease-out;
+            animation: fall 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
         .piano-key:nth-child(1) { animation-delay: 0s; }
-        .piano-key:nth-child(2) { animation-delay: 0.05s; }
-        .piano-key:nth-child(3) { animation-delay: 0.1s; }
-        .piano-key:nth-child(4) { animation-delay: 0.15s; }
-        .piano-key:nth-child(5) { animation-delay: 0.2s; }
-        .piano-key:nth-child(6) { animation-delay: 0.25s; }
-        .piano-key:nth-child(7) { animation-delay: 0.3s; }
-        .piano-key:nth-child(8) { animation-delay: 0.35s; }
-        .piano-key:nth-child(9) { animation-delay: 0.4s; }
-        .piano-key:nth-child(10) { animation-delay: 0.45s; }
-        .piano-key:nth-child(11) { animation-delay: 0.5s; }
-        .piano-key:nth-child(12) { animation-delay: 0.55s; }
-        .piano-key:nth-child(13) { animation-delay: 0.6s; }
-        .piano-key:nth-child(14) { animation-delay: 0.65s; }
-        .piano-key:nth-child(15) { animation-delay: 0.7s; }
-        .piano-key:nth-child(16) { animation-delay: 0.75s; }
-        .piano-key:nth-child(17) { animation-delay: 0.8s; }
+        .piano-key:nth-child(2) { animation-delay: 0.08s; }
+        .piano-key:nth-child(3) { animation-delay: 0.16s; }
+        .piano-key:nth-child(4) { animation-delay: 0.24s; }
+        .piano-key:nth-child(5) { animation-delay: 0.32s; }
+        .piano-key:nth-child(6) { animation-delay: 0.4s; }
+        .piano-key:nth-child(7) { animation-delay: 0.48s; }
+        .piano-key:nth-child(8) { animation-delay: 0.56s; }
+        .piano-key:nth-child(9) { animation-delay: 0.64s; }
+        .piano-key:nth-child(10) { animation-delay: 0.72s; }
+        .piano-key:nth-child(11) { animation-delay: 0.8s; }
+        .piano-key:nth-child(12) { animation-delay: 0.88s; }
+        .piano-key:nth-child(13) { animation-delay: 0.96s; }
+        .piano-key:nth-child(14) { animation-delay: 1.04s; }
+        .piano-key:nth-child(15) { animation-delay: 1.12s; }
+        .piano-key:nth-child(16) { animation-delay: 1.2s; }
+        .piano-key:nth-child(17) { animation-delay: 1.28s; }
 
-
+        .piano-key.active {
+            animation: keyPress 0.3s ease-out !important;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
 
         .status {
             margin-top: 20px;
             font-size: 14px;
             color: #999;
+            position: relative;
+            z-index: 1;
         }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>🎹 Piano Landing Page</h1>
-        <p>건반이 조합되며 자동으로 연주됩니다</p>
+        <p>건반이 떨어지며 조합되어 자동으로 연주됩니다</p>
         
         <div class="piano-container" id="pianoContainer"></div>
 
         <div class="status">
-            <p id="status">자동 연주 중...</p>
+            <p id="status">건반이 로딩 중...</p>
         </div>
     </div>
 
@@ -243,7 +252,7 @@
         // Auto play sequence
         function autoPlaySequence() {
             const sequence = [
-            // Twinkle Twinkle Little Star
+                // Twinkle Twinkle Little Star
                 { freq: 261.63, duration: 0.5 }, // C
                 { freq: 261.63, duration: 0.5 }, // C
                 { freq: 392.0, duration: 0.5 },  // G
@@ -274,7 +283,7 @@
             // After sequence ends, restart
             autoPlayTimeout = setTimeout(() => {
                 isPlaying = false;
-                document.getElementById('status').textContent = '\uc5f0\uc8fc \uc644\ub8cc! 2\ucd08 \ud6c4 \ub2e4\uc2dc \uc2dc\uc791...';
+                document.getElementById('status').textContent = '연주 완료! 2초 후 다시 시작...';
                 // Restart after 2 seconds
                 setTimeout(() => {
                     if (!isPlaying) {
@@ -288,31 +297,18 @@
         function startAutoPlay() {
             if (isPlaying) return;
             isPlaying = true;
-            document.getElementById('status').textContent = '자동 연주 시작...';
+            document.getElementById('status').textContent = '자동 연주 중...';
             autoPlaySequence();
-        }
-
-        // Stop auto play
-        function stopAutoPlay() {
-            if (autoPlayTimeout) {
-                clearTimeout(autoPlayTimeout);
-            }
-            isPlaying = false;
-            document.getElementById('status').textContent = '중지됨';
-            // Auto restart after 3 seconds
-            setTimeout(() => {
-                startAutoPlay();
-            }, 3000);
         }
 
         // Initialize on page load
         window.addEventListener('load', () => {
             createPiano();
             initAudioContext();
-            // Auto play starts automatically
+            // Auto play starts after all keys have fallen
             setTimeout(() => {
                 startAutoPlay();
-            }, 1500); // Wait for animation to complete
+            }, 2500); // Wait for all keys to fall (1.28s delay + 0.8s animation + buffer)
         });
 
         // Allow keyboard input
